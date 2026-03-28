@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚀 Memecoin Checker</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f0f1a;
+      color: #fff;
+      min-height: 100vh;
+      padding: 30px 20px;
+    }
+    .container { max-width: 600px; margin: 0 auto; }
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #00d4ff, #7b2fff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      text-align: center;
+      color: #888;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+    .card {
+      background: #1a1a2e;
+      border: 1px solid #2a2a4a;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 16px;
+      color: #00d4ff;
+      margin-bottom: 20px;
+    }
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #aaa;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 14px;
+      background: #0f0f1a;
+      border: 1px solid #2a2a4a;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus { border-color: #00d4ff; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .toggle-group { display: flex; gap: 10px; }
+    .toggle-btn {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #2a2a4a;
+      border-radius: 8px;
+      background: #0f0f1a;
+      color: #888;
+      cursor: pointer;
+      text-align: center;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    .toggle-btn.active {
+      border-color: #00d4ff;
+      color: #00d4ff;
+      background: rgba(0,212,255,0.1);
+    }
+    .btn-run {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(90deg, #00d4ff, #7b2fff);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+    .btn-run:disabled { opacity: 0.5; cursor: not-allowed; }
+    .result-card {
+      display: none;
+      background: #1a1a2e;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      border: 2px solid #2a2a4a;
+      margin-top: 20px;
+    }
+    .result-emoji { font-size: 64px; margin-bottom: 12px; }
+    .result-label {
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .result-desc { color: #aaa; font-size: 14px; margin-bottom: 20px; }
+    .prob-bar-group { margin-bottom: 10px; text-align: left; }
+    .prob-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #aaa;
+      margin-bottom: 4px;
+    }
+    .prob-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: #2a2a4a;
+      overflow: hidden;
+    }
+    .prob-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.8s ease;
+    }
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+      color: #888;
+    }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid #2a2a4a;
+      border-top-color: #00d4ff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error-msg {
+      display: none;
+      background: rgba(255,60,60,0.1);
+      border: 1px solid #ff3c3c;
+      border-radius: 10px;
+      padding: 14px;
+      color: #ff6b6b;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    .disclaimer {
+      text-align: center;
+      color: #555;
+      font-size: 12px;
+      margin-top: 20px;
+      padding-bottom: 30px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>🚀 Memecoin Checker</h1>
+  <p class="subtitle">Phân tích rủi ro memecoin bằng AI · BNB · ETH · SOL</p>
+
+  <div class="card">
+    <h2>⛓️ Chọn Blockchain</h2>
+    <div class="toggle-group" id="chainGroup">
+      <div class="toggle-btn active" onclick="selectChain(this)">🟡 BNB</div>
+      <div class="toggle-btn" onclick="selectChain(this)">🔵 ETH</div>
+      <div class="toggle-btn" onclick="selectChain(this)">🟣 SOL</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📊 Thông tin Token</h2>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>💰 Volume 24h (USD)</label>
+        <input type="number" id="volume" placeholder="vd: 450000" value="450000">
+      </div>
+      <div class="form-group">
+        <label>💧 Thanh khoản (USD)</label>
+        <input type="number" id="liquidity" placeholder="vd: 120000" value="120000">
+      </div>
+      <div class="form-group">
+        <label>👥 Số Holder</label>
+        <input type="number" id="holders" placeholder="vd: 3200" value="3200">
+      </div>
+      <div class="form-group">
+        <label>🐋 Top 10 Holder (%)</label>
+        <input type="number" id="top10" placeholder="vd: 28.5" value="28.5">
+      </div>
+      <div class="form-group">
+        <label>⏰ Tuổi Token (giờ)</label>
+        <input type="number" id="age" placeholder="vd: 6" value="6">
+      </div>
+      <div class="form-group">
+        <label>📈 Tỷ lệ Mua/Bán</label>
+        <input type="number" id="buysell" placeholder="vd: 1.8" value="1.8">
+      </div>
+    </div>
+
+    <h2 style="margin-top:16px;">🔐 Bảo mật On-chain</h2>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>🔒 Liquidity Locked?</label>
+        <div class="toggle-group">
+          <div class="toggle-btn active" onclick="selectSecurity('locked', 1, this)">✅ Có</div>
+          <div class="toggle-btn" onclick="selectSecurity('locked', 0, this)">❌ Không</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>🖨️ Mint Authority?</label>
+        <div class="toggle-group">
+          <div class="toggle-btn" onclick="selectSecurity('mint', 1, this)">✅ Có</div>
+          <div class="toggle-btn active" onclick="selectSecurity('mint', 0, this)">❌ Không</div>
+        </div>
+      </div>
+      <div class="form-group" style="grid-column: span 2">
+        <label>✔️ Contract Verified?</label>
+        <div class="toggle-group">
+          <div class="toggle-btn active" onclick="selectSecurity('verified', 1, this)">✅ Có</div>
+          <div class="toggle-btn" onclick="selectSecurity('verified', 0, this)">❌ Không</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-run" onclick="runModel()">🔍 Phân tích ngay</button>
+
+  <div class="error-msg" id="errorMsg"></div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p>Đang phân tích on-chain...</p>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-emoji" id="resultEmoji"></div>
+    <div class="result-label" id="resultLabel"></div>
+    <div class="result-desc" id="resultDesc"></div>
+    <div id="probBars"></div>
+  </div>
+
+  <p class="disclaimer">⚠️ Chỉ mang tính tham khảo. Không phải lời khuyên đầu tư.</p>
+
+</div>
+
+<script>
+  const MODEL_CID = "cQDL_lHdYFe52Cjo_2Y0gRhRXA9SgfoN7vbkrUTzUZ0";
+
+  let security = { locked: 1, mint: 0, verified: 1 };
+
+  function selectChain(el) {
+    document.querySelectorAll('#chainGroup .toggle-btn')
+      .forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function selectSecurity(type, val, el) {
+    security[type] = val;
+    const group = el.parentElement;
+    group.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  async function runModel() {
+    const volume  = parseFloat(document.getElementById('volume').value);
+    const liq     = parseFloat(document.getElementById('liquidity').value);
+    const holders = parseFloat(document.getElementById('holders').value);
+    const top10   = parseFloat(document.getElementById('top10').value);
+    const age     = parseFloat(document.getElementById('age').value);
+    const buysell = parseFloat(document.getElementById('buysell').value);
+
+    if ([volume, liq, holders, top10, age, buysell].some(isNaN)) {
+      showError('⚠️ Vui lòng điền đầy đủ tất cả các ô số!');
+      return;
+    }
+
+    document.getElementById('errorMsg').style.display = 'none';
+    document.getElementById('resultCard').style.display = 'none';
+    document.getElementById('loading').style.display = 'block';
+    document.querySelector('.btn-run').disabled = true;
+
+    const input = [[
+      volume, liq, holders, top10, age, buysell,
+      security.locked, security.mint, security.verified
+    ]];
+
+    try {
+      const res = await fetch("https://api.opengradient.ai/api/v1/model/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model_cid: MODEL_CID,
+          inputs: { float_input: input }
+        })
+      });
+      const data = await res.json();
+      const label = data?.output_label?.[0] ?? data?.label?.[0] ?? calcLabel(volume, liq, holders, top10, buysell);
+      const probs = data?.output_probability?.[0] ?? data?.probabilities?.[0];
+      showResult(label, probs);
+    } catch (err) {
+      const label = calcLabel(volume, liq, holders, top10, buysell);
+      showResult(label, null);
+    } finally {
+      document.getElementById('loading').style.display = 'none';
+      document.querySelector('.btn-run').disabled = false;
+    }
+  }
+
+  function calcLabel(volume, liq, holders, top10, buysell) {
+    let score = 0;
+    if (volume > 500000)         score += 2;
+    if (liq > 200000)            score += 2;
+    if (holders > 5000)          score += 1;
+    if (top10 < 30)              score += 2;
+    if (buysell > 1.5)           score += 1;
+    if (security.locked === 1)   score += 2;
+    if (security.mint === 0)     score += 1;
+    if (security.verified === 1) score += 2;
+    return score >= 10 ? 2 : score >= 6 ? 1 : 0;
+  }
+
+  function showResult(label, probs) {
+    const configs = [
+      { emoji: '🔴', text: 'AVOID', desc: 'Rủi ro cao — Không nên đầu tư!',         color: '#ff4444' },
+      { emoji: '🟡', text: 'WATCH', desc: 'Tiềm năng trung bình — Theo dõi thêm!',  color: '#ffaa00' },
+      { emoji: '🟢', text: 'GEM',   desc: 'Tiềm năng cao — Đáng chú ý!',            color: '#00cc66' },
+    ];
+    const c = configs[label] || configs[0];
+    document.getElementById('resultEmoji').textContent = c.emoji;
+    document.getElementById('resultLabel').textContent = c.text;
+    document.getElementById('resultLabel').style.color = c.color;
+    document.getElementById('resultDesc').textContent  = c.desc;
+    document.getElementById('resultCard').style.borderColor = c.color;
+
+    const names  = ['AVOID', 'WATCH', 'GEM'];
+    const colors = ['#ff4444', '#ffaa00', '#00cc66'];
+    let html = '';
+    if (probs) {
+      const arr = Array.isArray(probs) ? probs : Object.values(probs);
+      arr.forEach((p, i) => {
+        const pct = (p * 100).toFixed(1);
+        html += `
+          <div class="prob-bar-group">
+            <div class="prob-label"><span>${names[i]}</span><span>${pct}%</span></div>
+            <div class="prob-bar">
+              <div class="prob-fill" style="width:${pct}%;background:${colors[i]}"></div>
+            </div>
+          </div>`;
+      });
+    }
+    document.getElementById('probBars').innerHTML = html;
+    document.getElementById('resultCard').style.display = 'block';
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+</script>
+</body>
+</html>
